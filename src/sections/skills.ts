@@ -60,7 +60,7 @@ const panel = (d: (typeof disciplines)[number], i: number) => {
   const m = panelMeta[d.id];
   const n = String(i + 1).padStart(2, '0');
   return `
-  <article class="sk-panel sk-panel--${m.mod}" tabindex="0" aria-labelledby="sk-p-${d.id}">
+  <article class="sk-panel sk-panel--${m.mod}" aria-labelledby="sk-p-${d.id}">
     <div class="sk-frame">
       <div class="sk-in">
         <div class="sk-tone" aria-hidden="true"></div>
@@ -133,7 +133,7 @@ export const skills: Section = {
   <div class="sk-body">
     <div class="wrap">
       <header class="section-head sk-head">
-        <p class="kicker mono">§ 03 · Keahlian</p>
+        <p class="kicker mono">§ 03 · <span lang="id">Keahlian</span></p>
         <h2 id="sk-title" class="section-title sk-title">
           <span class="sk-title-main misreg">What He Does</span>
           <span class="sk-title-aside serif">(Besides Coffee)</span>
@@ -151,7 +151,7 @@ export const skills: Section = {
 
     <div class="sk-stack">
       <div class="wrap">
-        <p class="sk-sub mono"><span>§ 03-B · The Stack</span><span class="sk-sub-r">Late City Final</span></p>
+        <p class="sk-sub mono"><span>§ 03-B · The Stack</span><span class="sk-sub-end"><span class="sk-sub-r">Late City Final</span><button type="button" class="sk-pause mono" hidden>Pause<span class="sr-only"> the moving tool names</span></button></span></p>
       </div>
       <div class="sk-marquee" aria-hidden="true">
         ${rowsData.map(marqueeRow).join('')}
@@ -333,6 +333,16 @@ function initMarquee(section: HTMLElement) {
   rows.forEach((r, i) => { r.x = -r.w * (0.15 + i * 0.27); });
 
   let active = false;
+  let paused = false;
+  const toggle = section.querySelector<HTMLButtonElement>('.sk-pause');
+  if (toggle) {
+    toggle.hidden = false;
+    const label = toggle.firstChild as Text;
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      label.textContent = paused ? 'Play' : 'Pause';
+    });
+  }
   let vel = 0;
   let boost = 1;
   let skew = 0;
@@ -351,7 +361,7 @@ function initMarquee(section: HTMLElement) {
   });
 
   gsap.ticker.add((_time, delta) => {
-    if (!active) return;
+    if (!active || paused) return;
     const dt = Math.min(delta, 64) / 1000;
     vel *= 0.9;
     const targetBoost = 1 + Math.min(Math.abs(vel) / 350, 9);

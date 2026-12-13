@@ -26,15 +26,20 @@ export function getLenis() { return lenis; }
 export function scrollToTarget(target: string | HTMLElement) {
   const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.4 });
+  // Absolute target from the live layout: Lenis' own element math adds its internal scroll value,
+  // which can lag behind a native jump (focus/scrollIntoView) and land the page short.
+  if (lenis) lenis.scrollTo(Math.round(el.getBoundingClientRect().top + window.scrollY), { duration: 1.4 });
   else el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
 }
 
-/** Split an element's text into word + char spans for animation. Keeps an aria-label with the original text. */
+/** Split an element's text into word + char spans for animation. Keeps a visually hidden copy of the original text for screen readers. */
 export function splitChars(el: HTMLElement): HTMLElement[] {
   const text = el.textContent ?? '';
-  if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', text.trim());
   el.textContent = '';
+  // Screen-reader copy of the original text (aria-label is not allowed on generic spans).
+  const sr = document.createElement('span');
+  sr.className = 'sr-only'; sr.textContent = text.trim();
+  el.appendChild(sr);
   const chars: HTMLElement[] = [];
   text.split(/(\s+)/).forEach((word) => {
     if (/^\s+$/.test(word)) { el.appendChild(document.createTextNode(' ')); return; }

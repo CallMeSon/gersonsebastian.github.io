@@ -4,7 +4,7 @@
   --ink: #141210;
   --ink-soft: #3b3630;
   --red: #ff4a1c;
-  --red-ink: #c42f0a;
+  --red-ink: #b22a08; /* 4.5:1+ on --paper-2 for small text */
   --blue: #1f5bff;
   --yellow: #ffd23f;
 

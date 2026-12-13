@@ -1,6 +1,6 @@
 import type { Section } from './types';
 import { person, affiliations } from '../data';
-import { gsap, prefersReducedMotion } from '../lib/motion';
+import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/motion';
 import './about.css';
 
 /* ---------- tiny hand-inked icons (decorative) ---------- */
@@ -45,10 +45,10 @@ export const about: Section = {
 <section id="about" class="section ab" aria-labelledby="ab-title">
   <div class="wrap">
     <header class="section-head ab-head">
-      <p class="kicker mono">§ 02 · Profil</p>
+      <p class="kicker mono">§ 02 · <span lang="id">Profil</span></p>
       <div class="ab-head__row">
-        <h2 id="ab-title" class="section-title display ab-title">Siapa sih <span class="ab-title__name misreg">Gerson?</span></h2>
-        <p class="ab-head__deck serif">Meet the suspect. <span class="mono">Laporan lengkap halaman ini.</span></p>
+        <h2 id="ab-title" class="section-title display ab-title" lang="id">Siapa sih <span class="ab-title__name misreg">Gerson?</span></h2>
+        <p class="ab-head__deck serif">Meet the suspect. <span class="mono" lang="id">Laporan lengkap halaman ini.</span></p>
       </div>
     </header>
 
@@ -62,10 +62,10 @@ export const about: Section = {
     <div class="ab-spread">
       <article class="ab-article" aria-labelledby="ab-article-title">
         <div class="ab-article__meta">
-          <p class="mono ab-byline">Oleh Redaksi · ${person.location.split(',')[0]}</p>
+          <p class="mono ab-byline" lang="id">Oleh Redaksi · ${person.location.split(',')[0]}</p>
           <p class="mono ab-status"><span class="ab-status__dot" aria-hidden="true">●</span> On air / ${person.status}</p>
         </div>
-        <h3 id="ab-article-title" class="display ab-article__title">Engineer front-end, desainer UI/UX, dan <em class="serif">masih</em> available.</h3>
+        <h3 id="ab-article-title" class="display ab-article__title" lang="id">Engineer front-end, desainer UI/UX, dan <em class="serif">masih</em> available.</h3>
         <div class="ab-article__body">
           <p class="ab-dropcap">${bioLead}</p>
           ${bioRest.map((p) => `<p>${p}</p>`).join('')}
@@ -73,35 +73,35 @@ export const about: Section = {
         </div>
       </article>
 
-      <aside class="ab-quote" aria-label="Kutipan">
+      <aside class="ab-quote" aria-label="Quote of the week">
         <span class="stamp ab-quote__stamp" aria-hidden="true">Terverifikasi</span>
-        <p class="mono ab-quote__kicker">Kutipan minggu ini</p>
+        <p class="mono ab-quote__kicker" lang="id">Kutipan minggu ini</p>
         <blockquote class="ab-quote__body">
           <p class="serif">“${person.joke.replace(/(\S+ :\()$/, '<span class="ab-nowrap">$1</span>')}”</p>
         </blockquote>
-        <p class="mono ab-quote__cite">— ${person.short}, ditanya kenapa available</p>
+        <p class="mono ab-quote__cite" lang="id">— ${person.short}, ditanya kenapa available</p>
         <hr class="rule ab-quote__rule" />
-        <p class="ab-quote__fine serif"><span class="mono">Ralat:</span> ${person.jokePro}</p>
+        <p class="ab-quote__fine serif" lang="id"><span class="mono">Ralat:</span> ${person.jokePro}</p>
       </aside>
     </div>
 
     <section class="ab-ads" aria-labelledby="ab-ads-title">
       <div class="ab-ads__head">
-        <h3 id="ab-ads-title" class="display ab-ads__title">Iklan <br>Baris</h3>
-        <p class="mono ab-ads__sub">Fakta ringan · tarif: gratis · hub. redaksi</p>
+        <h3 id="ab-ads-title" class="display ab-ads__title" lang="id">Iklan <br>Baris</h3>
+        <p class="mono ab-ads__sub" lang="id">Fakta ringan · tarif: gratis · hub. redaksi</p>
       </div>
       <ul class="ab-ads__grid">
         ${person.funFacts
           .map(
             (f, i) => `
         <li class="ab-ad-slot ab-ad-slot--${i + 1}">
-          <article class="ab-ad" tabindex="0" aria-label="${adMeta[f.icon]?.label ?? 'Info:'} ${f.text}">
+          <article class="ab-ad">
             <header class="ab-ad__head">
-              <span class="ab-ad__label display">${adMeta[f.icon]?.label ?? 'Info:'}</span>
+              <span class="ab-ad__label display" lang="id">${adMeta[f.icon]?.label ?? 'Info:'}</span>
               <span class="ab-ad__icon">${icons[f.icon] ?? ''}</span>
             </header>
             <p class="ab-ad__text serif">${f.text}</p>
-            <p class="ab-ad__ref mono">${adMeta[f.icon]?.ref ?? ''}</p>
+            <p class="ab-ad__ref mono" lang="id">${adMeta[f.icon]?.ref ?? ''}</p>
           </article>
         </li>`,
           )
@@ -110,7 +110,7 @@ export const about: Section = {
     </section>
 
     <section class="ab-seen" aria-labelledby="ab-seen-title">
-      <h3 id="ab-seen-title" class="ab-seen__title"><span class="mono">Terlihat di</span> <span class="display">As seen at</span></h3>
+      <h3 id="ab-seen-title" class="ab-seen__title"><span class="mono" lang="id">Terlihat di</span> <span class="display">As seen at</span></h3>
       <ul class="ab-seen__list">
         ${affiliations
           .map(
@@ -137,6 +137,13 @@ export const about: Section = {
   enhance(root) {
     const sec = root.querySelector<HTMLElement>('#about');
     if (!sec || prefersReducedMotion) return;
+
+    /* 0. the 'on air' dot blinks a few times only once it is actually on screen */
+    const status = sec.querySelector<HTMLElement>('.ab-status');
+    if (status) {
+      sec.classList.add('has-blink-gate');
+      ScrollTrigger.create({ trigger: status, start: 'top 92%', once: true, onEnter: () => status.classList.add('is-on') });
+    }
 
     /* 1. scroll-scrubbed manifesto: ink fills word by word */
     const manifesto = sec.querySelector<HTMLElement>('.ab-manifesto');

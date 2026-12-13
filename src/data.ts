@@ -71,6 +71,7 @@ export type Project = {
   kicker: string; // one-line category
   year: string;
   blurb: string; // 1-2 sentences
+  blurbLang?: 'id'; // set when the blurb is written in Indonesian
   highlights: string[]; // 2-3 short bullets
   tech: string[];
   repo: string;
@@ -98,6 +99,7 @@ export const projects: Project[] = [
     kicker: 'Open source · Native app',
     year: '2026',
     blurb: 'Aplikasi presentasi live gratis dan open source, ditulis dengan Rust dan Slint.',
+    blurbLang: 'id',
     highlights: ['Native Rust performance', 'Slint UI toolkit', 'Free and open source'],
     tech: ['Rust', 'Slint'],
     repo: 'https://github.com/CallMeSon/OpenPresenter',
@@ -134,6 +136,7 @@ export const projects: Project[] = [
     kicker: 'Web app · Attendance',
     year: '2026',
     blurb: 'Fitur absensi untuk THL DigiOH menggunakan face recognition dan location tracking.',
+    blurbLang: 'id',
     highlights: ['Face recognition check-in', 'Location tracking', 'TypeScript'],
     tech: ['TypeScript', 'Face Recognition', 'Geolocation'],
     repo: 'https://github.com/CallMeSon/absensi-digioh-thl',
@@ -145,6 +148,7 @@ export const projects: Project[] = [
     kicker: 'Web · Weather dashboard',
     year: '2026',
     blurb: 'Dashboard cuaca modern dan real-time, tanpa API key dan 100% gratis, lengkap dengan prakiraan 6 hari dan kualitas udara.',
+    blurbLang: 'id',
     highlights: ['React 19 + Vite', 'Open-Meteo API, no key needed', 'Air quality, sunrise and sunset'],
     tech: ['React', 'Vite', 'Open-Meteo'],
     repo: 'https://github.com/CallMeSon/Weatherin',
@@ -170,6 +174,7 @@ export const projects: Project[] = [
     kicker: 'Android · Coffee shop discovery',
     year: '2026',
     blurb: 'Aplikasi Android untuk menemukan kedai kopi butik, dengan design system Modern-Organic: espresso, crema dan matcha.',
+    blurbLang: 'id',
     highlights: ['Smart search and lifestyle filter chips', 'Custom design system', 'Kotlin native'],
     tech: ['Kotlin', 'Android'],
     repo: 'https://github.com/CallMeSon/NgopiYuk',
@@ -181,6 +186,7 @@ export const projects: Project[] = [
     kicker: 'Web · Coffee e-commerce',
     year: '2025',
     blurb: 'E-commerce kedai kopi online: katalog, keranjang real-time via AJAX, checkout transaksional dan review produk.',
+    blurbLang: 'id',
     highlights: ['Native PHP + MySQL', 'Database transactions on checkout', 'Order tracking and reviews'],
     tech: ['PHP', 'MySQL', 'JavaScript'],
     repo: 'https://github.com/CallMeSon/Project-Pemweb',

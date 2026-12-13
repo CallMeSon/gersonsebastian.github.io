@@ -53,7 +53,7 @@ function render(): string {
       <header class="hero-mast">
         <div class="hero-ears">
           <p class="hero-ear hero-ear--left serif">&ldquo;All the code <br>that&rsquo;s fit to ship.&rdquo;</p>
-          <p class="hero-edition mono">Edisi Spesial &middot; Front Page</p>
+          <p class="hero-edition mono"><span lang="id">Edisi Spesial</span> &middot; Front Page</p>
           <p class="hero-ear hero-ear--right mono"><span class="hero-live-dot" aria-hidden="true"></span>Status:<br><strong>${esc(person.status)}</strong></p>
         </div>
         <div class="hero-rule hero-rule--double" aria-hidden="true"></div>
@@ -65,15 +65,15 @@ function render(): string {
           <span>Vol. 26</span><span class="hero-dot" aria-hidden="true">&middot;</span>
           <span>No. 001</span><span class="hero-dot" aria-hidden="true">&middot;</span>
           <span>Jakarta</span><span class="hero-dot" aria-hidden="true">&middot;</span>
-          <span><time datetime="${new Date().toISOString().slice(0, 10)}">${esc(dateID)}</time></span><span class="hero-dot" aria-hidden="true">&middot;</span>
-          <span>Harga: Secangkir Kopi</span>
+          <span lang="id"><time datetime="${new Date().toISOString().slice(0, 10)}">${esc(dateID)}</time></span><span class="hero-dot" aria-hidden="true">&middot;</span>
+          <span lang="id">Harga: Secangkir Kopi</span>
         </p>
         <div class="hero-rule hero-rule--single" aria-hidden="true"></div>
       </header>
 
       <div class="hero-body">
         <article class="hero-story">
-          <p class="hero-kicker"><span class="stamp hero-stamp">Eksklusif</span><span class="mono hero-section-label">Lead story &middot; Tech &amp; Design</span></p>
+          <p class="hero-kicker"><span class="stamp hero-stamp" lang="id">Eksklusif</span><span class="mono hero-section-label">Lead story &middot; Tech &amp; Design</span></p>
           <h1 class="hero-h1" id="hero-title">
             <span class="sr-only">${esc(person.name)}, ${esc(rolesSpoken)}</span>
             <span class="hero-name" aria-hidden="true"><span class="hero-name-line">${letters('Gerson', 'hero-hl-ch')}</span><span class="hero-name-line">${letters('Sebastian', 'hero-hl-ch')}</span></span>
@@ -127,7 +127,7 @@ function render(): string {
           <ul class="hero-tick-list" aria-hidden="true">${tickerItems()}</ul>
         </div>
       </div>
-      <button type="button" class="hero-tick-toggle mono" aria-pressed="false">Pause</button>
+      <button type="button" class="hero-tick-toggle mono">Pause<span class="sr-only"> the news ticker and headline animations</span></button>
     </div>
   </div>
 </section>`;
@@ -161,6 +161,9 @@ function fitNameplate(root: HTMLElement) {
   return () => ro.disconnect();
 }
 
+/** Set by the ticker's Pause button: also halts the typewriter and halftone wander (WCAG 2.2.2). */
+let heroPaused = false;
+
 function typewriter(root: HTMLElement) {
   const el = root.querySelector<HTMLElement>('.hero-role-text');
   const hero = root.querySelector<HTMLElement>('#top');
@@ -173,7 +176,7 @@ function typewriter(root: HTMLElement) {
   const run = async () => {
     await wait(3200);
     for (;;) {
-      while (!visible || document.hidden) await wait(500);
+      while (!visible || document.hidden || heroPaused) await wait(500);
       const cur = roles[i];
       for (let k = cur.length; k >= 0; k--) { el.textContent = cur.slice(0, k); await wait(28); }
       i = (i + 1) % roles.length;
@@ -213,12 +216,18 @@ function motto(root: HTMLElement) {
   });
 }
 
-function ticker(root: HTMLElement) {
+function ticker(root: HTMLElement, ht: Halftone | null) {
   const band = root.querySelector<HTMLElement>('.hero-ticker');
   const track = root.querySelector<HTMLElement>('.hero-tick-track');
   const toggle = root.querySelector<HTMLButtonElement>('.hero-tick-toggle');
   if (!band || !track || !toggle) return;
-  if (prefersReducedMotion) { band.classList.add('is-static'); toggle.hidden = true; return; }
+  if (prefersReducedMotion) {
+    band.classList.add('is-static'); toggle.hidden = true;
+    // static ticker scrolls horizontally: make it keyboard-scrollable
+    const vp = band.querySelector<HTMLElement>('.hero-tick-viewport');
+    if (vp) { vp.tabIndex = 0; vp.setAttribute('role', 'group'); vp.setAttribute('aria-label', 'Headlines, scroll horizontally'); }
+    return;
+  }
 
   const tween = gsap.to(track, { xPercent: -50, duration: 60, ease: 'none', repeat: -1 });
   let base = 1; // 1 = running, 0 = paused (hover / focus / button)
@@ -229,12 +238,15 @@ function ticker(root: HTMLElement) {
   };
   band.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = true; refresh(); } });
   band.addEventListener('pointerleave', () => { hover = false; refresh(); });
-  band.addEventListener('focusin', () => { focus = true; refresh(); });
+  // focus on the toggle itself must not pause, or "Play" would never resume while it keeps focus
+  band.addEventListener('focusin', (e) => { focus = e.target !== toggle; refresh(); });
   band.addEventListener('focusout', () => { focus = false; refresh(); });
   toggle.addEventListener('click', () => {
     manual = !manual;
-    toggle.setAttribute('aria-pressed', String(manual));
-    toggle.textContent = manual ? 'Play' : 'Pause';
+    if (!manual) hover = false; // an explicit "Play" wins over the hover pause until the pointer re-enters
+    (toggle.firstChild as Text).textContent = manual ? 'Play' : 'Pause';
+    heroPaused = manual;
+    ht?.setIdlePaused(manual);
     refresh();
   });
 
@@ -384,7 +396,7 @@ export const hero: Section = {
     intro(root, ht, htReady);
     typewriter(root);
     motto(root);
-    ticker(root);
+    ticker(root, ht);
     stickers(root);
     pageTurn(root);
   },

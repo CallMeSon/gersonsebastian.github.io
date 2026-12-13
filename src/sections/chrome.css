@@ -184,7 +184,7 @@ html.ch-locked { overflow: hidden; }
   white-space: nowrap;
 }
 .ch-clock__tz { color: var(--red-ink); }
-.ch-clock__led { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: ch-blink 1s steps(2) infinite; }
+.ch-clock__led { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: ch-blink 1s steps(2) 4; /* stops < 5s (WCAG 2.2.2) */ }
 .btn.ch-hire {
   min-height: 38px; padding: 8px 14px; font-size: 12px;
   white-space: nowrap;

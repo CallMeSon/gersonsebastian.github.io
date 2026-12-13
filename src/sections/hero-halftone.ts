@@ -44,6 +44,7 @@ export class Halftone {
   private inside = false;
   private power = 0;
   private lastInput = 0;
+  private idlePaused = false;
 
   private printP = 0;
   private printStart = -1;
@@ -105,6 +106,8 @@ export class Halftone {
 
   /** Show everything immediately (used as a safety net). */
   finishPrint() { this.printP = 1; this.printing = false; this.draw(); }
+  /** Stop / resume the autonomous touch-screen wander (WCAG 2.2.2 pause control). */
+  setIdlePaused(v: boolean) { this.idlePaused = v; this.kick(); }
 
   destroy() {
     this.destroyed = true;
@@ -275,7 +278,7 @@ export class Halftone {
   }
 
   private get idleMode() {
-    return this.opts.touch && !this.opts.reduced && !this.inside && performance.now() - this.lastInput > 2200;
+    return this.opts.touch && !this.opts.reduced && !this.idlePaused && !this.inside && performance.now() - this.lastInput > 2200;
   }
 
   private kick() {
@@ -303,13 +306,15 @@ export class Halftone {
     }
 
     let targetPower = this.inside ? 1 : 0;
-    if (this.idleMode && this.printP >= 1) {
+    const idle = this.idleMode && this.printP >= 1;
+    if (idle) {
       // gentle lissajous wander for touch screens
       const t = now * 0.001;
       this.tx = this.w * (0.5 + 0.28 * Math.sin(t * 0.55));
       this.ty = this.h * (0.42 + 0.22 * Math.sin(t * 0.83 + 1.2));
       if (this.px < -1000) { this.px = this.tx; this.py = this.ty; this.lastTx = this.tx; this.lastTy = this.ty; }
-      targetPower = 0.55;
+      // kept light so the portrait stays readable while the loupe drifts over the face
+      targetPower = 0.3;
     }
     this.power += (targetPower - this.power) * Math.min(1, 0.1 * f60);
     this.px += (this.tx - this.px) * Math.min(1, 0.3 * f60);
@@ -323,7 +328,7 @@ export class Halftone {
     let dirx = 0.85, diry = -0.5;
     if (speed > 0.5) { dirx = this.vx / speed; diry = this.vy / speed; }
     const misAmp = 2.2 + Math.min(speed, 45) * 0.55;
-    const R = Math.max(54, this.w * 0.12);
+    const R = Math.max(54, this.w * 0.12) * (idle ? 0.72 : 1);
     const R2 = R * R, cutoff = R2 * 7;
     const pw = this.power;
     const K = 0.14 * f60, D = Math.pow(0.76, f60);

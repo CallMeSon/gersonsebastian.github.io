@@ -222,11 +222,19 @@ export function drawCover(canvas: HTMLCanvasElement, p: Project, opts: CoverOpts
 }
 
 /** Keep a canvas drawn at its current size; returns a disconnect function. */
+const hasIdle = typeof window.requestIdleCallback === 'function';
+const requestIdle = (cb: () => void): number =>
+  hasIdle ? window.requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300);
+const cancelIdle = (id: number) => { if (hasIdle) window.cancelIdleCallback(id); else clearTimeout(id); };
+
 export function mountCover(canvas: HTMLCanvasElement, p: Project, opts: CoverOpts): () => void {
   let last = '';
   let raf = 0;
+  // Covers are drawn lazily, the first time they come near the viewport: keeps boot off the main thread.
+  let active = typeof IntersectionObserver === 'undefined';
   const paint = () => {
     raf = 0;
+    if (!active) return;
     const key = `${canvas.clientWidth}x${canvas.clientHeight}@${window.devicePixelRatio}`;
     if (key === last || canvas.clientWidth === 0) return;
     last = key;
@@ -234,6 +242,21 @@ export function mountCover(canvas: HTMLCanvasElement, p: Project, opts: CoverOpt
   };
   const ro = new ResizeObserver(() => { if (!raf) raf = requestAnimationFrame(paint); });
   ro.observe(canvas);
-  paint();
-  return () => { ro.disconnect(); if (raf) cancelAnimationFrame(raf); };
+  let io: IntersectionObserver | null = null;
+  let idle = 0;
+  const activate = () => {
+    if (active) return;
+    active = true;
+    io?.disconnect();
+    if (idle) cancelIdle(idle);
+    paint();
+  };
+  if (active) paint();
+  else {
+    io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) activate(); }, { rootMargin: '100% 100%' });
+    io.observe(canvas);
+    // Fallback for covers clipped by a scroller/pin (the observer can't see past those clips): paint when idle.
+    idle = requestIdle(activate);
+  }
+  return () => { ro.disconnect(); io?.disconnect(); if (idle) cancelIdle(idle); if (raf) cancelAnimationFrame(raf); };
 }

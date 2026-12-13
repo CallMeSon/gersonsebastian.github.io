@@ -48,7 +48,7 @@
   width: 10px; height: 10px; border-radius: 50%;
   background: var(--red);
   box-shadow: 0 0 0 2px var(--ink);
-  animation: hero-blink 1.2s steps(2, jump-none) infinite;
+  animation: hero-blink 1.2s steps(2, jump-none) 4; /* stops < 5s (WCAG 2.2.2) */
 }
 @keyframes hero-blink { 50% { opacity: .15; } }
 .hero-edition { text-align: center; font-size: 11px; color: var(--ink-soft); }
@@ -139,12 +139,14 @@
   white-space: nowrap;
   vertical-align: baseline;
 }
+/* zero-width strut: keeps the box's baseline (and the deck's height) stable while the typewriter empties it */
+.hero-role::before { content: '\200b'; }
 .hero-caret {
   display: inline-block;
   width: 0.09em; height: 0.85em;
   margin-left: 0.06em;
   background: var(--red);
-  animation: hero-blink 0.9s steps(2, jump-none) infinite;
+  animation: hero-blink 0.9s steps(2, jump-none) 5; /* stops < 5s (WCAG 2.2.2) */
 }
 
 .hero-byline {
@@ -277,6 +279,7 @@
 .hero-tick-toggle:focus-visible { outline-color: var(--yellow); outline-offset: -4px; }
 .hero-ticker.is-static .hero-tick-viewport { overflow-x: auto; }
 .hero-ticker.is-static .hero-tick-list[aria-hidden='true'] { display: none; }
+.hero-ticker.is-static .hero-tick-viewport:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
 
 /* ---------------- desktop ---------------- */
 @media (min-width: 960px) {
@@ -315,6 +318,8 @@
   .hero-sticker--laptop { right: 0; top: -6%; width: 32%; }
   .hero-motto { min-width: 0; }
   .hero-ctas .btn { flex: 1 1 auto; justify-content: center; }
+  /* role always sits on its own line, so the typewriter never re-wraps the deck (no layout shift) */
+  .hero-role { display: flex; width: fit-content; }
 }
 @media (max-width: 380px) {
   .hero-ear--left br { display: none; }

@@ -290,9 +290,18 @@
   padding: 10px 0 9px;
 }
 .sk-sub-r { color: var(--red); }
+.sk-sub-end { display: inline-flex; align-items: center; gap: 14px; }
+/* WCAG 2.2.2: pause control for the moving stack marquee (hidden when motion is reduced) */
+.sk-pause {
+  font: inherit; color: var(--paper); background: transparent; cursor: pointer;
+  border: 1px solid var(--paper); padding: 4px 10px; min-height: 26px; min-width: 52px;
+}
+.sk-pause:hover { background: var(--paper); color: var(--ink); }
+.sk-pause:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
 .sk-marquee {
-  overflow: clip;
+  /* hidden (not clip) so off-screen duplicated words count as clipped for a11y tooling */
+  overflow: hidden;
   padding-block: clamp(18px, 3vw, 44px);
   display: grid; gap: clamp(2px, .6vw, 10px);
 }

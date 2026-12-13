@@ -1,6 +1,6 @@
 import type { Section } from './types';
 import { projects as data, type Project } from '../data';
-import { gsap, ScrollTrigger, getLenis, prefersReducedMotion } from '../lib/motion';
+import { gsap, ScrollTrigger, getLenis, prefersReducedMotion, isTouch } from '../lib/motion';
 import { mountCover, drawCover } from './projects-art';
 import './projects.css';
 
@@ -13,9 +13,9 @@ const bySlug = new Map(data.map((p) => [p.slug, p] as const));
 const ext = 'target="_blank" rel="noopener noreferrer" data-cursor="OPEN"';
 
 function links(p: Project, cls: string, short = false) {
-  const src = `<a class="${cls}" href="${esc(p.repo)}" ${ext} aria-label="${esc(p.name)} source code on GitHub (opens in new tab)">${short ? 'Src' : 'Source'} <span aria-hidden="true">↗</span></a>`;
+  const src = `<a class="${cls}" href="${esc(p.repo)}" ${ext} >${short ? 'Src' : 'Source'}<span class="sr-only"> code of ${esc(p.name)} on GitHub (opens in new tab)</span> <span aria-hidden="true">↗</span></a>`;
   const live = p.live
-    ? `<a class="${cls} ${cls}--live" href="${esc(p.live)}" ${ext} aria-label="${esc(p.name)} live site (opens in new tab)">Live <span aria-hidden="true">↗</span></a>`
+    ? `<a class="${cls} ${cls}--live" href="${esc(p.live)}" ${ext} >Live<span class="sr-only"> site of ${esc(p.name)} (opens in new tab)</span> <span aria-hidden="true">↗</span></a>`
     : '';
   return src + live;
 }
@@ -32,14 +32,14 @@ function panel(p: Project, i: number) {
       </header>
       <div class="pj-page-grid">
         <div class="pj-copy">
-          <p class="pj-issue" aria-label="Issue number ${no}">
+          <p class="pj-issue"><span class="sr-only">Issue number ${no}</span>
             <span class="pj-issue-no mono" aria-hidden="true">No.</span>
             <span class="pj-digits display misreg" aria-hidden="true" data-num="${no}">${no}</span>
             <span class="pj-year stamp" aria-hidden="true">${p.year}</span>
           </p>
           <h3 class="pj-name display" id="pj-t-${p.slug}"><span class="pj-name-in">${esc(p.name)}</span></h3>
           <p class="pj-kicker mono">${esc(p.kicker)} · <span class="sr-only">Year </span>${p.year}</p>
-          <p class="pj-blurb">${esc(p.blurb)}</p>
+          <p class="pj-blurb"${p.blurbLang ? ` lang="${p.blurbLang}"` : ''}>${esc(p.blurb)}</p>
           <ul class="pj-highlights">${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
           <ul class="pj-tech" aria-label="Built with">${p.tech.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
           <div class="pj-links">${links(p, 'btn pj-btn')}</div>
@@ -77,7 +77,7 @@ function row(p: Project, i: number) {
       <div class="pj-row-detail-in">
         <div class="pj-row-thumb" aria-hidden="true"><canvas class="pj-canvas--thumb" data-slug="${p.slug}" data-index="${featured.length + i}"></canvas></div>
         <div class="pj-row-text">
-          <p class="pj-row-blurb">${esc(p.blurb)}</p>
+          <p class="pj-row-blurb"${p.blurbLang ? ` lang="${p.blurbLang}"` : ''}>${esc(p.blurb)}</p>
           <ul class="pj-highlights pj-highlights--sm">${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
           <div class="pj-links">${links(p, 'btn pj-btn')}</div>
         </div>
@@ -128,7 +128,7 @@ export const projects: Section = {
   <section id="work" class="section pj" aria-labelledby="pj-title">
     <div class="wrap">
       <header class="section-head pj-head">
-        <p class="kicker mono">§ 04 · Karya</p>
+        <p class="kicker mono">§ 04 · <span lang="id">Karya</span></p>
         <div class="pj-head-row">
           <h2 class="section-title display pj-title" id="pj-title">
             <span class="pj-title-a">The Work</span>
@@ -241,6 +241,10 @@ export const projects: Section = {
             scrub: 0.7,
             invalidateOnRefresh: true,
             anticipatePin: 1,
+            // Transform pinning avoids the fixed<->static switch that browsers report as huge layout
+            // shifts (CLS). Lenis drives the scroll in the same frame, so it stays jitter-free; touch
+            // devices scroll natively on the compositor, so they keep the default fixed pin.
+            pinType: isTouch ? 'fixed' : 'transform',
             onUpdate: (self) => setProgress(self.progress),
           },
         });
@@ -381,6 +385,7 @@ function setupArchive(section: HTMLElement) {
       current = p.slug;
       nameEl.textContent = p.name;
       blurbEl.textContent = p.blurb;
+      if (p.blurbLang) blurbEl.lang = p.blurbLang; else blurbEl.removeAttribute('lang');
       card.style.setProperty('--pj-hue', String(p.hue));
       drawCover(canvas, p, { index: data.indexOf(p), compact: true });
       if (visible && !prefersReducedMotion) gsap.fromTo(canvas, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.45, ease: 'expo.out' });

@@ -109,7 +109,7 @@ const navHTML = () => `
 const menuHTML = () => `
   <div class="ch-menu" id="ch-menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
     <div class="ch-menu__head">
-      <span class="ch-menu__kicker">Edisi no. 001 · Sections</span>
+      <span class="ch-menu__kicker"><span lang="id">Edisi no. 001</span> · Sections</span>
       <button class="ch-menu__close" type="button">Close <span aria-hidden="true">✕</span></button>
     </div>
     <nav class="ch-menu__nav" aria-label="Mobile">

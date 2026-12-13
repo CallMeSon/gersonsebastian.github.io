@@ -100,7 +100,7 @@ function renderFooter(): string {
     </div>
     <p class="ft-colophon mono">
       Set in Bricolage Grotesque, Instrument Serif &amp; JetBrains Mono. Printed in Jakarta. © ${year} Gerson Sebastian.
-      <button class="ee-hint" type="button" aria-label="Easter egg: psst, type kopi">psst: ketik 'kopi'</button>
+      <button class="ee-hint" type="button"><span lang="id">psst: ketik 'kopi'</span><span class="sr-only"> (easter egg: type the word kopi, or press this button)</span></button>
     </p>
   </div>
 </footer>`;
@@ -111,7 +111,7 @@ function render(): string {
 <section id="contact" class="section ct" aria-labelledby="ct-title">
   <div class="wrap">
     <header class="section-head ct-head">
-      <p class="kicker mono">§ 05 · Lowongan</p>
+      <p class="kicker mono">§ 05 · <span lang="id">Lowongan</span></p>
       <h2 class="section-title ct-title" id="ct-title">Why You Should Hire Me</h2>
       <p class="ct-dateline mono"><span>Classifieds</span><span>${esc(person.location)}</span><span class="ct-status">${esc(person.status)}</span></p>
     </header>
