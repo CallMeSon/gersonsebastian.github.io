@@ -1,0 +1,24 @@
+:root {
+  --paper: #efe7d6;
+  --paper-2: #e4d9c2;
+  --ink: #141210;
+  --ink-soft: #3b3630;
+  --red: #ff4a1c;
+  --red-ink: #c42f0a;
+  --blue: #1f5bff;
+  --yellow: #ffd23f;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Arial Narrow', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --gutter: clamp(16px, 3vw, 40px);
+  --maxw: 1440px;
+  --nav-h: 64px;
+  --shadow-hard: 6px 6px 0 var(--ink);
+  --shadow-hard-sm: 3px 3px 0 var(--ink);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --z-nav: 50;
+  --z-cursor: 90;
+  --z-loader: 100;
+}
